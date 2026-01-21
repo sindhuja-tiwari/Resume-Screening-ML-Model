@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Screening System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1a1a2e;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid #2d2d44;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #a8a8b3;
+            font-size: 1.1em;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            background: #16213e;
+            border: 2px solid #2d2d44;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #e0e0e0;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea::placeholder {
+            color: #5a5a6e;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(74, 85, 104, 0.4);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            display: none;
+            border: 2px solid;
+        }
+        
+        .result.qualified {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.2) 0%, rgba(56, 239, 125, 0.2) 100%);
+            border-color: #38ef7d;
+            color: #38ef7d;
+        }
+        
+        .result.not-qualified {
+            background: linear-gradient(135deg, rgba(238, 9, 121, 0.2) 0%, rgba(255, 106, 0, 0.2) 100%);
+            border-color: #ff6a00;
+            color: #ff6a00;
+        }
+        
+        .result h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .details {
+            font-size: 1.1em;
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #2d2d44;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid #ff4444;
+        }
+        
+        .tips {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #2d2d44;
+        }
+        
+        .tips h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .tips ul {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #a8a8b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AI Resume Screening</h1>
+            <p>Get instant feedback on your resume's relevance</p>
+        </div>
+        
+        <div class="content">
+            <form id="resumeForm">
+                <div class="form-group">
+                    <label for="resumeText">Paste Your Resume Text:</label>
+                    <textarea 
+                        id="resumeText" 
+                        name="resume_text" 
+                        placeholder="Copy and paste your resume here..."
+                        required
+                    >Sarah Johnson
+Senior Software Engineer
+
+PROFESSIONAL SUMMARY
+Results-driven Software Engineer with 6+ years of experience in developing scalable web applications and machine learning solutions. Proven expertise in Python, cloud technologies, and full-stack development.
+
+EXPERIENCE
+
+Senior Software Engineer | Tech Innovations Inc. | 2021 - Present
+• Led development of microservices architecture using Python, Django, and Flask
+• Implemented machine learning models for customer behavior prediction using TensorFlow and scikit-learn
+• Managed AWS cloud infrastructure including EC2, S3, Lambda, and RDS
+• Mentored team of 5 junior developers and conducted code reviews
+• Improved application performance by 40% through optimization techniques
+
+Software Developer | Digital Solutions LLC | 2018 - 2021
+• Developed responsive web applications using React, JavaScript, HTML, and CSS
+• Built RESTful APIs with Node.js and Express
+• Worked with PostgreSQL and MongoDB databases
+• Implemented CI/CD pipelines using Docker and Jenkins
+• Collaborated in Agile/Scrum environment
+
+EDUCATION
+
+Master of Science in Computer Science | Stanford University | 2018
+Bachelor of Technology in Computer Engineering | MIT | 2016
+
+TECHNICAL SKILLS
+
+Languages: Python, Java, JavaScript, SQL, C++
+Frameworks: Django, Flask, React, Angular, Spring Boot
+Databases: PostgreSQL, MySQL, MongoDB, Redis
+Cloud & DevOps: AWS, Azure, Docker, Kubernetes, Jenkins
+ML/AI: TensorFlow, PyTorch, scikit-learn, Pandas, NumPy
+Tools: Git, JIRA, Agile methodologies
+
+CERTIFICATIONS
+• AWS Certified Solutions Architect
+• Google Cloud Professional Data Engineer
+
+ACHIEVEMENTS
+• Published research paper on deep learning optimization
+• Speaker at PyCon 2023
+• Open source contributor to popular Python libraries</textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn" id="submitBtn">
+                        Analyze Resume
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="clearBtn">
+                        Clear
+                    </button>
+                </div>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your resume...</p>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <div class="result" id="result">
+                <h2 id="resultTitle"></h2>
+                <div class="score" id="score"></div>
+                <div class="details" id="details"></div>
+            </div>
+            
+            <div class="tips">
+                <h3>💡 Tips for Better Results:</h3>
+                <ul>
+                    <li>Include relevant technical skills (Python, Java, SQL, etc.)</li>
+                    <li>Mention your education level (Bachelor's, Master's, PhD)</li>
+                    <li>Highlight years of experience</li>
+                    <li>Include specific technologies and frameworks</li>
+                    <li>Add soft skills (leadership, communication, teamwork)</li>
+                    <li>List cloud platforms and DevOps tools</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('resumeForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const submitBtn = document.getElementById('submitBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resumeText = document.getElementById('resumeText');
+        
+        clearBtn.addEventListener('click', () => {
+            resumeText.value = '';
+            result.style.display = 'none';
+            error.style.display = 'none';
+        });
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const resumeContent = resumeText.value;
+            
+            // Reset UI
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            error.style.display = 'none';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/score', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ resume_text: resumeContent })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+                
+                // Display results
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                
+                const scorePercent = (data.score * 100).toFixed(1);
+                
+                if (data.prediction === 1) {
+                    result.className = 'result qualified';
+                    document.getElementById('resultTitle').textContent = '✅ Qualified Candidate';
+                } else {
+                    result.className = 'result not-qualified';
+                    document.getElementById('resultTitle').textContent = '❌ Not Qualified';
+                }
+                
+                document.getElementById('score').textContent = `${scorePercent}%`;
+                document.getElementById('details').innerHTML = `
+                    <strong>Recommendation:</strong> ${data.recommendation}<br>
+                    <strong>Match Score:</strong> ${scorePercent}% relevance to target profile
+                `;
+                
+            } catch (err) {
+                loading.style.display = 'none';
+                error.style.display = 'block';
+                error.textContent = `Error: ${err.message}`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
